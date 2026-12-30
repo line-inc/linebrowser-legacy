@@ -11,6 +11,11 @@
 !ifndef OUTNAME
   !define OUTNAME "${APPNAME}-${VERSION}-Setup.exe"
 !endif
+; EXE to launch from the Start Menu / Desktop shortcut. Set from the caller
+; when the base engine binary isn't k-meleon.exe (e.g. retrozilla.exe).
+!ifndef LAUNCH_EXE
+  !define LAUNCH_EXE "k-meleon.exe"
+!endif
 Name "${APPNAME} ${VERSION}"
 OutFile "${OUTNAME}"
 InstallDir "$PROGRAMFILES\${APPNAME}"
@@ -23,8 +28,8 @@ Section "Install"
   SetOutPath "$INSTDIR"
   File /r "${SOURCE}\*"
   CreateDirectory "$SMPROGRAMS\${APPNAME}"
-  CreateShortcut  "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk" "$INSTDIR\k-meleon.exe"
-  CreateShortcut  "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\k-meleon.exe"
+  CreateShortcut  "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk" "$INSTDIR\${LAUNCH_EXE}"
+  CreateShortcut  "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\${LAUNCH_EXE}"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 SectionEnd
 
