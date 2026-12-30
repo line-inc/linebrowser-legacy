@@ -48,9 +48,11 @@ fi
 # at least install our icon shortcut alongside the stock binary.
 cp "$SHARED/linebrowser.ico" linebrowserxp/linebrowser.ico
 
-# Line defaults
+# Line defaults — create the directories that K-Meleon's various builds don't
+# ship empty (defaults/, defaults/pref/, searchplugins/ differ across 1.5/75/76).
+mkdir -p linebrowserxp/defaults/pref linebrowserxp/searchplugins
 cp "$SHARED/startpage-linebrowser.html" linebrowserxp/defaults/startpage.html
-cp "$SHARED/searchplugins/linesearch.xml" linebrowserxp/searchplugins/ 2>/dev/null || mkdir -p linebrowserxp/searchplugins && cp "$SHARED/searchplugins/linesearch.xml" linebrowserxp/searchplugins/
+cp "$SHARED/searchplugins/linesearch.xml" linebrowserxp/searchplugins/
 
 cat > linebrowserxp/defaults/pref/line-prefs.js <<'PREFJS'
 pref("browser.startup.homepage", "https://browser.lineinc.ro/");
