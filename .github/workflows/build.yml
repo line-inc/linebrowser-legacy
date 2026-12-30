@@ -19,15 +19,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install tools (nsis, 7z, wget, zip, cabextract)
+      - name: Install tools (nsis, 7z, wget, zip, cabextract, wine)
         run: |
+          sudo dpkg --add-architecture i386
           sudo apt-get update
+          # The 'wine' meta-package (not just wine64) is what provides the
+          # `wine` command in the PATH on Ubuntu 24.04+; wine64 alone only
+          # installs /usr/lib/wine/wine64. We need both.
           sudo apt-get install -y --no-install-recommends \
-            nsis p7zip-full wget curl zip unzip cabextract wine64
+            nsis p7zip-full wget curl zip unzip cabextract wine wine64
+          wine --version
 
-      - name: Install rcedit (Linux static binary via electron/rcedit)
+      - name: Install rcedit (Windows PE, driven via wine)
         run: |
-          # electron/rcedit is a Windows PE; we drive it via wine
           mkdir -p "$HOME/.local/bin"
           curl -L -o "$HOME/.local/bin/rcedit.exe" \
             https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe
@@ -37,7 +41,6 @@ jobs:
           EOF
           chmod +x "$HOME/.local/bin/rcedit"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          wine --version || true
 
       - name: Build ${{ matrix.edition }}
         run: sh ${{ matrix.edition }}/build.sh
