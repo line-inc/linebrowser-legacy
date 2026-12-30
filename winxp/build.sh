@@ -34,15 +34,19 @@ else
   mv "$real" linebrowserxp
 fi
 
-# Icons
-if command -v rcedit >/dev/null; then
+# Icons + resource metadata via rcedit (optional — wine can be flaky in CI)
+if command -v rcedit >/dev/null 2>&1; then
   rcedit linebrowserxp/k-meleon.exe \
     --set-icon "$SHARED/linebrowser.ico" \
     --set-version-string "ProductName" "LineBrowser" \
-    --set-version-string "FileDescription" "LineBrowser 1.0.7 (Windows XP edition)" \
+    --set-version-string "FileDescription" "LineBrowser 1.0.7 ($TARGET edition)" \
     --set-version-string "CompanyName" "Line Inc." \
-    --set-version-string "LegalCopyright" "(c) 2026 Line Inc. Based on K-Meleon (MPL 2.0)."
+    --set-version-string "LegalCopyright" "(c) 2026 Line Inc. Based on K-Meleon (MPL 2.0)." \
+    2>/dev/null || echo "!! rcedit failed — keeping stock icon/metadata, continuing"
 fi
+# Belt & braces: drop the icon as a sibling file so the NSIS installer can
+# at least install our icon shortcut alongside the stock binary.
+cp "$SHARED/linebrowser.ico" linebrowserxp/linebrowser.ico
 
 # Line defaults
 cp "$SHARED/startpage-linebrowser.html" linebrowserxp/defaults/startpage.html
