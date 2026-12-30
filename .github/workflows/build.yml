@@ -47,10 +47,13 @@ jobs:
         env:
           WINEDEBUG: -all
 
-      - name: Compute SHA256
+      - name: Compute SHA256 (only on LineBrowser artifacts, not the raw engine download)
         run: |
           cd ${{ matrix.edition }}/build
-          for f in *.exe *.zip; do
+          # Delete the raw vendor installer/zip so it doesn't ship alongside
+          # our rebrand (we only need LineBrowser-*.{exe,zip}).
+          rm -f kmeleon.exe kmeleon.7z kmeleon.zip retrozilla.exe retrozilla.zip
+          for f in LineBrowser-*.exe LineBrowser-*.zip; do
             [ -f "$f" ] && sha256sum "$f" > "$f.sha256" || true
           done
           ls -lh
@@ -60,9 +63,9 @@ jobs:
         with:
           name: linebrowser-${{ matrix.edition }}
           path: |
-            ${{ matrix.edition }}/build/*.exe
-            ${{ matrix.edition }}/build/*.zip
-            ${{ matrix.edition }}/build/*.sha256
+            ${{ matrix.edition }}/build/LineBrowser-*.exe
+            ${{ matrix.edition }}/build/LineBrowser-*.zip
+            ${{ matrix.edition }}/build/LineBrowser-*.sha256
           if-no-files-found: error
 
       - name: Upload to GitHub Release
@@ -70,7 +73,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            ${{ matrix.edition }}/build/*.exe
-            ${{ matrix.edition }}/build/*.zip
-            ${{ matrix.edition }}/build/*.sha256
+            ${{ matrix.edition }}/build/LineBrowser-*.exe
+            ${{ matrix.edition }}/build/LineBrowser-*.zip
+            ${{ matrix.edition }}/build/LineBrowser-*.sha256
           generate_release_notes: true
