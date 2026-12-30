@@ -8,8 +8,11 @@
 !ifndef SOURCE
   !define SOURCE "linebrowser"
 !endif
+!ifndef OUTNAME
+  !define OUTNAME "${APPNAME}-${VERSION}-Setup.exe"
+!endif
 Name "${APPNAME} ${VERSION}"
-OutFile "${APPNAME}-${VERSION}-Setup.exe"
+OutFile "${OUTNAME}"
 InstallDir "$PROGRAMFILES\${APPNAME}"
 RequestExecutionLevel admin
 

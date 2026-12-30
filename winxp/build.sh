@@ -5,7 +5,7 @@
 set -eu
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SHARED="$HERE/../shared"
-WORK="$HERE/build"
+WORK="${WORK_OVERRIDE:-$HERE/build}"
 KMELEON_URL="${KMELEON_URL:-https://downloads.sourceforge.net/project/kmeleon/k-meleon/75.1/K-Meleon75.1.exe}"
 VER="${VER:-1.0.7-xp}"
 TARGET="${TARGET:-WinXP}"
@@ -57,8 +57,16 @@ pref("intl.locale.requested", "ro-RO");
 PREFJS
 
 # Package
+# NSIS resolves relative paths from its CWD, so we must run it from $WORK
+# where linebrowserxp/ lives, not from the shared/ directory.
 if command -v makensis >/dev/null; then
-  makensis -DVERSION="$VER" -DSOURCE=linebrowserxp -DTARGET="$TARGET" "$SHARED/installer.nsi" || true
+  ( cd "$WORK" && makensis \
+      -DVERSION="$VER" \
+      -DSOURCE="linebrowserxp" \
+      -DTARGET="$TARGET" \
+      -DOUTNAME="LineBrowser-${VER}-${TARGET}-Setup.exe" \
+      "$SHARED/installer.nsi" ) || true
 fi
 zip -r -9 "LineBrowser-${VER}-${TARGET}.zip" linebrowserxp/ >/dev/null
-echo "==> Done: $WORK/LineBrowser-${VER}-${TARGET}.{exe,zip}"
+echo "==> Done. Output in: $WORK"
+ls -lh "$WORK"/*.exe "$WORK"/*.zip 2>/dev/null || true
