@@ -26,7 +26,10 @@ Page instfiles
 
 Section "Install"
   SetOutPath "$INSTDIR"
-  File /r "${SOURCE}\*"
+  ; On Linux makensis the forward slash + explicit directory form is what
+  ; actually globs; the Windows-style "SOURCE\*" sometimes produces
+  ; "no files found" on recent nsis releases.
+  File /r "${SOURCE}/"
   CreateDirectory "$SMPROGRAMS\${APPNAME}"
   CreateShortcut  "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk" "$INSTDIR\${LAUNCH_EXE}"
   CreateShortcut  "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\${LAUNCH_EXE}"
