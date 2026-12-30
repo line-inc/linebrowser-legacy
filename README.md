@@ -6,13 +6,13 @@ RAM usage stays close to what the hardware can spare.
 
 ## Base engines
 
-| LineBrowser build | Target OS                   | Base            | Idle RAM |
-|-------------------|-----------------------------|------------------|----------|
-| 1.0.7-9x          | Windows 95 / 98 / 98SE / ME | RetroZilla 2.2   | ~35 MB   |
-| 1.0.7-2k          | Windows 2000                | K-Meleon 75.1 ESR| ~55 MB   |
-| 1.0.7-xp          | Windows XP (SP3)            | K-Meleon 76.4.5  | ~60 MB   |
-| 1.0.7             | Windows 7 / 8 / 8.1 (existing) | Chromium ESR | ~180 MB  |
-| 1.0.7             | Windows 10 / 11 (existing)  | Chromium current | ~220 MB  |
+| LineBrowser build  | Target OS                      | Base             | Download | Idle RAM |
+|--------------------|--------------------------------|------------------|----------|----------|
+| 1.0.7-9x           | Windows 95 / 98 / 98SE / ME    | RetroZilla 2.2   | ~11 MB   | ~35 MB   |
+| 1.0.7-2k           | Windows 2000                   | K-Meleon 1.5.4   | ~7 MB    | ~55 MB   |
+| 1.0.7-xp           | Windows XP (SP3)               | K-Meleon 75.1    | ~31 MB   | ~60 MB   |
+| 1.0.7              | Windows 7 / 8 / 8.1 (existing) | Chromium ESR     | ~90 MB   | ~180 MB  |
+| 1.0.7              | Windows 10 / 11 (existing)     | Chromium current | ~100 MB  | ~220 MB  |
 
 RetroZilla and K-Meleon are both actively-maintained forks of old Mozilla
 releases, kept building for the OSes they target. They support modern-ish
