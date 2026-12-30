@@ -8,22 +8,23 @@ SHARED="$HERE/../shared"
 WORK="${WORK_OVERRIDE:-$HERE/build}"
 VER="${VER:-1.0.7-9x}"
 TARGET="${TARGET:-Win9x}"
-RETROZILLA_URL="${RETROZILLA_URL:-https://github.com/rn10950/RetroZilla/releases/download/2.2/retrozilla-2.2.en-US.win32.installer.exe}"
+# The installer.exe is a Mozilla-era custom SFX that 7z cannot decode;
+# use the vendor-shipped .zip instead (same binary layout, no wrapper).
+RETROZILLA_URL="${RETROZILLA_URL:-https://github.com/rn10950/RetroZilla/releases/download/2.2/retrozilla-2.2.en-US.win32.zip}"
 
 mkdir -p "$WORK"
 cd "$WORK"
 
-echo "==> Download RetroZilla 2.2 installer (~15 MB)"
-[ -f retrozilla.exe ] || curl -L --fail --retry 3 -o retrozilla.exe "$RETROZILLA_URL"
+echo "==> Download RetroZilla 2.2 ZIP (~13 MB)"
+[ -f retrozilla.zip ] || curl -L --fail --retry 3 -o retrozilla.zip "$RETROZILLA_URL"
 
-echo "==> Extract NSIS payload with 7z"
-7z x -y -o"rz" retrozilla.exe
-# RetroZilla's NSIS payload lays the whole app under a top-level dir;
-# locate retrozilla.exe anywhere in the tree and promote that dir.
+echo "==> Extract ZIP"
+unzip -q -o retrozilla.zip -d rz
 appdir="$(find rz -maxdepth 4 -iname 'retrozilla.exe' -printf '%h\n' 2>/dev/null | head -1)"
 if [ -z "$appdir" ]; then
-  # Fallback: SeaMonkey-style layout with no top-level exe — just use the whole dump
-  appdir="rz"
+  echo "!! retrozilla.exe not found inside the ZIP"
+  find rz -maxdepth 4 -type f | head
+  exit 1
 fi
 cp -r "$appdir" linebrowser9x
 echo "==> Promoted $appdir -> linebrowser9x/"
