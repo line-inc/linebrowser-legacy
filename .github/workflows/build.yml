@@ -1,0 +1,73 @@
+name: LineBrowser Legacy
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [win9x, win2k, winxp]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools (nsis, 7z, wget, zip, cabextract)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            nsis p7zip-full wget curl zip unzip cabextract wine64
+
+      - name: Install rcedit (Linux static binary via electron/rcedit)
+        run: |
+          # electron/rcedit is a Windows PE; we drive it via wine
+          mkdir -p "$HOME/.local/bin"
+          curl -L -o "$HOME/.local/bin/rcedit.exe" \
+            https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe
+          cat > "$HOME/.local/bin/rcedit" <<'EOF'
+          #!/bin/sh
+          exec wine "$HOME/.local/bin/rcedit.exe" "$@"
+          EOF
+          chmod +x "$HOME/.local/bin/rcedit"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          wine --version || true
+
+      - name: Build ${{ matrix.edition }}
+        run: sh ${{ matrix.edition }}/build.sh
+        env:
+          WINEDEBUG: -all
+
+      - name: Compute SHA256
+        run: |
+          cd ${{ matrix.edition }}/build
+          for f in *.exe *.zip; do
+            [ -f "$f" ] && sha256sum "$f" > "$f.sha256" || true
+          done
+          ls -lh
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linebrowser-${{ matrix.edition }}
+          path: |
+            ${{ matrix.edition }}/build/*.exe
+            ${{ matrix.edition }}/build/*.zip
+            ${{ matrix.edition }}/build/*.sha256
+          if-no-files-found: error
+
+      - name: Upload to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ matrix.edition }}/build/*.exe
+            ${{ matrix.edition }}/build/*.zip
+            ${{ matrix.edition }}/build/*.sha256
+          generate_release_notes: true

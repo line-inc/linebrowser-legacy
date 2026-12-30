@@ -6,19 +6,33 @@ set -eu
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SHARED="$HERE/../shared"
 WORK="$HERE/build"
-VER="1.0.7-xp"
-
-KMELEON_URL="https://kmeleonbrowser.org/forum/attachments/kmeleon76-xp-7z"
+KMELEON_URL="${KMELEON_URL:-https://downloads.sourceforge.net/project/kmeleon/k-meleon/75.1/K-Meleon75.1.exe}"
+VER="${VER:-1.0.7-xp}"
+TARGET="${TARGET:-WinXP}"
 
 mkdir -p "$WORK"
 cd "$WORK"
 
-echo "==> Download K-Meleon 76.4.5 portable (~40 MB)"
-[ -f kmeleon.7z ] || curl -L --fail --retry 3 -o kmeleon.7z "$KMELEON_URL"
+echo "==> Download K-Meleon (~20 MB) from $KMELEON_URL"
+case "$KMELEON_URL" in
+  *.7z) EXT=7z ;;
+  *.zip) EXT=zip ;;
+  *) EXT=exe ;;
+esac
+[ -f "kmeleon.$EXT" ] || curl -L --fail --retry 3 -o "kmeleon.$EXT" "$KMELEON_URL"
 
 echo "==> Extract + rebrand"
-7z x -y -o"km" kmeleon.7z
-mv km linebrowserxp
+# NSIS installer, 7z archive and zip all unpack cleanly with 7z x
+7z x -y -o"km" "kmeleon.$EXT"
+# NSIS installers put payload in $_OUTDIR or $INSTDIR subtree; move the
+# deepest dir that contains k-meleon.exe to linebrowserxp.
+if [ -f km/k-meleon.exe ]; then
+  mv km linebrowserxp
+else
+  real="$(find km -maxdepth 4 -name k-meleon.exe -printf '%h\n' 2>/dev/null | head -1)"
+  [ -n "$real" ] || { echo "!! k-meleon.exe not found in archive"; find km -maxdepth 4 -type f | head; exit 1; }
+  mv "$real" linebrowserxp
+fi
 
 # Icons
 if command -v rcedit >/dev/null; then
@@ -44,8 +58,7 @@ PREFJS
 
 # Package
 if command -v makensis >/dev/null; then
-  makensis -DVERSION="$VER" -DSOURCE=linebrowserxp "$SHARED/installer.nsi"
-else
-  zip -r -9 "LineBrowser-${VER}-WinXP.zip" linebrowserxp/
+  makensis -DVERSION="$VER" -DSOURCE=linebrowserxp -DTARGET="$TARGET" "$SHARED/installer.nsi" || true
 fi
-echo "==> Done: $WORK/LineBrowser-${VER}-WinXP.{exe,zip}"
+zip -r -9 "LineBrowser-${VER}-${TARGET}.zip" linebrowserxp/ >/dev/null
+echo "==> Done: $WORK/LineBrowser-${VER}-${TARGET}.{exe,zip}"

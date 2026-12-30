@@ -1,8 +1,11 @@
 #!/bin/sh
 # LineBrowser 1.0.7-2k — Windows 2000 edition
-# Base: K-Meleon 75.1 (last version still booting on Win 2000, Gecko 60 ESR).
-# Identical rebrand + prefs flow to the XP build; differs only in the base
-# archive and the installer OS check.
-exec "$(dirname "$0")"/../winxp/build.sh \
-  KMELEON_URL=https://kmeleonbrowser.org/forum/attachments/kmeleon75-win2k-7z \
-  VER=1.0.7-2k TARGET=Win2000
+# Base: K-Meleon 1.5.4 — last release that still boots on Win 2000 (Gecko 1.9.1).
+# Modern TLS is not available so sites that need TLS 1.2 won't open: the Line
+# start page uses HTTP for internal services and HTTPS everywhere else.
+# Delegates to the XP build with Win2k-specific env vars.
+HERE="$(cd "$(dirname "$0")" && pwd)"
+export KMELEON_URL="https://downloads.sourceforge.net/project/kmeleon/k-meleon/1.5.4/K-Meleon1.5.4en-US.exe"
+export VER="1.0.7-2k"
+export TARGET="Win2000"
+exec sh "$HERE/../winxp/build.sh"
